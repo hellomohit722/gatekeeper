@@ -1,10 +1,10 @@
-package in.hellomohit.gatekeeper.management;
+package in.hellomohit.gatekeeper.gateway;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class ApiManagementSeriviceApplicationTests {
+class SmartGatewayServiceApplicationTests {
 
 	@Test
 	void contextLoads() {

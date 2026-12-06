@@ -1,13 +1,13 @@
-package in.hellomohit.gatekeeper.management;
+package in.hellomohit.gatekeeper.gateway;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class ApiManagementSeriviceApplication {
+public class SmartGatewayServiceApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(ApiManagementSeriviceApplication.class, args);
+		SpringApplication.run(SmartGatewayServiceApplication.class, args);
 	}
 
 }
