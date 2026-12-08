@@ -21,6 +21,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 
+/**
+ * Handles management-user authentication and JWT issuance.
+ */
 @Service
 public class AuthenticationService {
 
@@ -29,6 +32,14 @@ public class AuthenticationService {
     private final JwtEncoder jwtEncoder;
     private final long expirationSeconds;
 
+    /**
+     * Creates an authentication service with its repositories and security dependencies.
+     *
+     * @param managementUserRepository repository used to locate management users
+     * @param passwordEncoder encoder used to verify passwords
+     * @param jwtEncoder encoder used to create signed JWTs
+     * @param expirationSeconds lifetime of an issued JWT, in seconds
+     */
     public AuthenticationService(ManagementUserRepository managementUserRepository,
                                  PasswordEncoder passwordEncoder, JwtEncoder jwtEncoder,
                                  @Value("${security.jwt.expiration-seconds}") long expirationSeconds) {
@@ -38,6 +49,13 @@ public class AuthenticationService {
         this.expirationSeconds = expirationSeconds;
     }
 
+    /**
+     * Validates a user's credentials, organization status, and enabled state, then issues a JWT.
+     *
+     * @param request login credentials supplied by the caller
+     * @return login details including the bearer token and expiration
+     * @throws ApiException when credentials are invalid or the organization is inactive
+     */
     @Transactional(readOnly = true)
     public LoginResponse login(LoginRequest request) {
 
