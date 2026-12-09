@@ -3,6 +3,7 @@ package in.hellomohit.gatekeeper.gateway.service;
 import in.hellomohit.gatekeeper.gateway.DTO.requestDto.OrganizationRequest;
 import in.hellomohit.gatekeeper.gateway.DTO.requestDto.TanentAdminRequest;
 import in.hellomohit.gatekeeper.gateway.DTO.requestDto.OrganizationStatusRequest;
+import in.hellomohit.gatekeeper.gateway.DTO.requestDto.TanentOrganizationRequest;
 import in.hellomohit.gatekeeper.gateway.DTO.responseDto.OrganizationResponse;
 import in.hellomohit.gatekeeper.gateway.DTO.responseDto.TenantAdminResponse;
 import in.hellomohit.gatekeeper.gateway.entity.ManagementUser;
@@ -32,6 +33,7 @@ public class OrganizationService {
     private final ManagementUserRepository managementUserRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final TenantContext tenantContext;
 
     /**
      * Creates an organization service with its repositories and security dependencies.
@@ -43,11 +45,13 @@ public class OrganizationService {
      */
     public OrganizationService(OrganizationRepository organizationRepository,
                                ManagementUserRepository managementUserRepository,
-                               RoleRepository roleRepository, PasswordEncoder passwordEncoder) {
+                               RoleRepository roleRepository, PasswordEncoder passwordEncoder,
+                               TenantContext tenantContext) {
         this.organizationRepository = organizationRepository;
         this.managementUserRepository = managementUserRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
+        this.tenantContext = tenantContext;
     }
 
     // Organization CRUD operations.
@@ -228,6 +232,24 @@ public class OrganizationService {
     public void deleteTenantAdmin(Long organizationId) {
         ManagementUser user = getTenantAdminEntity(organizationId);
         managementUserRepository.delete(user);
+    }
+
+    @Transactional
+    public OrganizationResponse getOwnOrganization() {
+        return OrganizationResponse.from(tenantContext.getOrganization());
+    }
+
+    @Transactional
+    public OrganizationResponse updateOwnOrganization(TanentOrganizationRequest tanentOrganizationRequest) {
+        Organization organization = tenantContext.getOrganization();
+
+        if(!organization.getName().equals(tanentOrganizationRequest.getName()) && organizationRepository.existsByNameIgnoreCase(tanentOrganizationRequest.getName())) {
+            throw new ApiException(HttpStatus.CONFLICT, "Organization name already exists");
+        }
+        organization.setName(tanentOrganizationRequest.getName());
+        organization.setUpdatedAt(LocalDateTime.now());
+
+        return OrganizationResponse.from(organization);
     }
 
     private ManagementUser getTenantAdminEntity(Long organizationId) {
